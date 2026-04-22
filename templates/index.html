@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if page == 'home' %}BU-Flower Store
+        {% elif page == 'flowers_list' %}Manage Flowers
+        {% elif page == 'flower_form' %}{{ 'Edit' if flower else 'Add' }} Flower
+        {% elif page == 'categories_list' %}Manage Categories
+        {% elif page == 'category_form' %}{{ 'Edit' if category else 'Add' }} Category
+        {% else %}BU-Flower Store{% endif %}
+    </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #8B7355 0%, #D4A574 100%);
+            min-height: 100vh;
+        }
+        .earth-tone-bg { background: linear-gradient(135deg, #8B7355 0%, #D4A574 100%); }
+        .card-shadow { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
+        .btn-primary { background-color: #8B6F47; }
+        .btn-primary:hover { background-color: #6B5437; }
+        .btn-secondary { background-color: #D4A574; }
+        .btn-secondary:hover { background-color: #C49564; }
+        .btn-danger { background-color: #C1666B; }
+        .btn-danger:hover { background-color: #A15559; }
+        .section-title { color: #5C4033; }
+        .accent-text { color: #D4A574; }
+    </style>
+</head>
+<body class="earth-tone-bg">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="fixed top-4 right-4 z-50 p-4 rounded-lg text-white {% if category == 'success' %}bg-green-500{% else %}bg-red-500{% endif %} shadow-lg">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- HOME PAGE -->
+    {% if page == 'home' %}
+    <div class="container mx-auto px-4 py-12">
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-white mb-4 drop-shadow-lg">🌸 BU-Flower Store 🌸</h1>
+            <p class="text-xl text-amber-50">Premium Flowers & Plants Delivered to Your Door</p>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-center gap-4 mb-8 flex-wrap">
+            <a href="/flowers" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition card-shadow">
+                📋 Manage Flowers
+            </a>
+            <a href="/categories" class="btn-secondary text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition card-shadow">
+                📂 Manage Categories
+            </a>
+        </div>
+
+        <!-- Flowers Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for flower in flowers %}
+            <div class="bg-white rounded-xl overflow-hidden card-shadow hover:shadow-2xl transition transform hover:scale-105">
+                <div class="bg-gradient-to-r from-amber-100 to-orange-100 h-40 flex items-center justify-center text-4xl">
+                    🌹
+                </div>
+                <div class="p-6">
+                    <h2 class="text-2xl font-bold section-title mb-2">{{ flower.name }}</h2>
+                    <p class="text-gray-600 mb-4 text-sm">{{ flower.description }}</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-lg font-bold accent-text">💰 ${{ "%.2f"|format(flower.price) }}</p>
+                        <p class="text-sm text-gray-500">📦 Stock: <span class="font-semibold text-gray-700">{{ flower.stock }}</span></p>
+                        <p class="text-sm text-gray-500">📂 Category: <span class="font-semibold text-gray-700">{{ flower.category_name }}</span></p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not flowers %}
+        <div class="text-center py-12">
+            <p class="text-white text-xl">No flowers available yet.</p>
+            <a href="/flowers/add" class="btn-primary text-white px-6 py-2 rounded-lg inline-block mt-4">
+                Add Your First Flower
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- FLOWERS LIST PAGE -->
+    {% elif page == 'flowers_list' %}
+    <div class="container mx-auto px-4 py-12">
+        <div class="mb-8 flex justify-between items-center flex-wrap gap-4">
+            <h1 class="text-4xl font-bold text-white drop-shadow-lg">📋 Manage Flowers</h1>
+            <div class="flex gap-3 flex-wrap">
+                <a href="/" class="btn-primary text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition">
+                    ← Back to Home
+                </a>
+                <a href="/flowers/add" class="btn-secondary text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition">
+                    ➕ Add Flower
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl overflow-hidden card-shadow">
+            <table class="w-full">
+                <thead>
+                    <tr class="bg-gradient-to-r from-amber-100 to-orange-100">
+                        <th class="px-6 py-4 text-left font-bold section-title">ID</th>
+                        <th class="px-6 py-4 text-left font-bold section-title">Name</th>
+                        <th class="px-6 py-4 text-left font-bold section-title">Category</th>
+                        <th class="px-6 py-4 text-left font-bold section-title">Price</th>
+                        <th class="px-6 py-4 text-left font-bold section-title">Stock</th>
+                        <th class="px-6 py-4 text-left font-bold section-title">Description</th>
+                        <th class="px-6 py-4 text-left font-bold section-title">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for flower in flowers %}
+                    <tr class="hover:bg-amber-50 transition">
+                        <td class="px-6 py-4 text-gray-700">{{ flower.id }}</td>
+                        <td class="px-6 py-4 font-semibold text-gray-800">{{ flower.name }}</td>
+                        <td class="px-6 py-4 text-gray-700">{{ flower.category_name }}</td>
+                        <td class="px-6 py-4 accent-text font-bold">${{ "%.2f"|format(flower.price) }}</td>
+                        <td class="px-6 py-4 text-gray-700">{{ flower.stock }}</td>
+                        <td class="px-6 py-4 text-gray-600 text-sm">{{ flower.description[:50] }}{% if flower.description|length > 50 %}...{% endif %}</td>
+                        <td class="px-6 py-4 flex gap-2">
+                            <a href="/flowers/edit/{{ flower.id }}" class="btn-secondary text-white px-3 py-1 rounded text-sm font-semibold hover:shadow-lg transition">
+                                ✏️ Edit
+                            </a>
+                            <a href="/flowers/delete/{{ flower.id }}" class="btn-danger text-white px-3 py-1 rounded text-sm font-semibold hover:shadow-lg transition" onclick="return confirm('Are you sure?')">
+                                🗑️ Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if not flowers %}
+        <div class="text-center py-12 bg-white rounded-xl card-shadow">
+            <p class="text-gray-600 text-xl mb-4">No flowers yet. Add one to get started!</p>
+            <a href="/flowers/add" class="btn-secondary text-white px-6 py-2 rounded-lg inline-block">
+                ➕ Add Your First Flower
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- FLOWER FORM PAGE (Add/Edit) -->
+    {% elif page == 'flower_form' %}
+    <div class="container mx-auto px-4 py-12">
+        <div class="max-w-2xl mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-4xl font-bold text-white drop-shadow-lg">
+                    {% if flower %}✏️ Edit Flower{% else %}➕ Add Flower{% endif %}
+                </h1>
+                <a href="/flowers" class="btn-primary text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition">
+                    ← Back to Flowers
+                </a>
+            </div>
+
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <form method="post" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold section-title mb-2">Flower Name *</label>
+                        <input type="text" name="name" value="{{ flower.name if flower else '' }}" 
+                               class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-amber-500 focus:outline-none transition"
+                               placeholder="Enter flower name" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold section-title mb-2">Category *</label>
+                        <select name="category_id" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-amber-500 focus:outline-none transition" required>
+                            <option value="">-- Select a Category --</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if flower and flower.category_id == category.id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold section-title mb-2">Price ($) *</label>
+                            <input type="number" step="0.01" name="price" value="{{ flower.price if flower else '' }}" 
+                                   class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-amber-500 focus:outline-none transition"
+                                   placeholder="0.00" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold section-title mb-2">Stock (qty) *</label>
+                            <input type="number" name="stock" value="{{ flower.stock if flower else '' }}" 
+                                   class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-amber-500 focus:outline-none transition"
+                                   placeholder="0" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold section-title mb-2">Description</label>
+                        <textarea name="description" rows="4"
+                                  class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-amber-500 focus:outline-none transition"
+                                  placeholder="Enter flower description...">{{ flower.description if flower else '' }}</textarea>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="submit" class="flex-1 btn-secondary text-white px-6 py-3 rounded-lg font-bold hover:shadow-lg transition text-lg">
+                            {% if flower %}💾 Update Flower{% else %}➕ Add Flower{% endif %}
+                        </button>
+                        <a href="/flowers" class="flex-1 bg-gray-400 text-white px-6 py-3 rounded-lg font-bold hover:shadow-lg transition text-center text-lg">
+                            ❌ Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATEGORIES LIST PAGE -->
+    {% elif page == 'categories_list' %}
+    <div class="container mx-auto px-4 py-12">
+        <div class="mb-8 flex justify-between items-center flex-wrap gap-4">
+            <h1 class="text-4xl font-bold text-white drop-shadow-lg">📂 Manage Categories</h1>
+            <div class="flex gap-3 flex-wrap">
+                <a href="/" class="btn-primary text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition">
+                    ← Back to Home
+                </a>
+                <a href="/categories/add" class="btn-secondary text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition">
+                    ➕ Add Category
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl overflow-hidden card-shadow">
+            <table class="w-full">
+                <thead>
+                    <tr class="bg-gradient-to-r from-amber-100 to-orange-100">
+                        <th class="px-6 py-4 text-left font-bold section-title">ID</th>
+                        <th class="px-6 py-4 text-left font-bold section-title">Category Name</th>
+                        <th class="px-6 py-4 text-left font-bold section-title">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for category in categories %}
+                    <tr class="hover:bg-amber-50 transition">
+                        <td class="px-6 py-4 text-gray-700">{{ category.id }}</td>
+                        <td class="px-6 py-4 font-semibold text-gray-800">{{ category.name }}</td>
+                        <td class="px-6 py-4 flex gap-2">
+                            <a href="/categories/edit/{{ category.id }}" class="btn-secondary text-white px-3 py-1 rounded text-sm font-semibold hover:shadow-lg transition">
+                                ✏️ Edit
+                            </a>
+                            <a href="/categories/delete/{{ category.id }}" class="btn-danger text-white px-3 py-1 rounded text-sm font-semibold hover:shadow-lg transition" onclick="return confirm('Are you sure?')">
+                                🗑️ Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if not categories %}
+        <div class="text-center py-12 bg-white rounded-xl card-shadow">
+            <p class="text-gray-600 text-xl mb-4">No categories yet. Create one to get started!</p>
+            <a href="/categories/add" class="btn-secondary text-white px-6 py-2 rounded-lg inline-block">
+                ➕ Add Your First Category
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- CATEGORY FORM PAGE (Add/Edit) -->
+    {% elif page == 'category_form' %}
+    <div class="container mx-auto px-4 py-12">
+        <div class="max-w-2xl mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-4xl font-bold text-white drop-shadow-lg">
+                    {% if category %}✏️ Edit Category{% else %}➕ Add Category{% endif %}
+                </h1>
+                <a href="/categories" class="btn-primary text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition">
+                    ← Back to Categories
+                </a>
+            </div>
+
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <form method="post" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold section-title mb-2">Category Name *</label>
+                        <input type="text" name="name" value="{{ category.name if category else '' }}" 
+                               class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-amber-500 focus:outline-none transition"
+                               placeholder="Enter category name" required>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="submit" class="flex-1 btn-secondary text-white px-6 py-3 rounded-lg font-bold hover:shadow-lg transition text-lg">
+                            {% if category %}💾 Update Category{% else %}➕ Add Category{% endif %}
+                        </button>
+                        <a href="/categories" class="flex-1 bg-gray-400 text-white px-6 py-3 rounded-lg font-bold hover:shadow-lg transition text-center text-lg">
+                            ❌ Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+
+    <script>
+        // Auto-hide flash messages after 3 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.fixed');
+            alerts.forEach(alert => {
+                alert.style.display = 'none';
+            });
+        }, 3000);
+    </script>
+</body>
+</html>
